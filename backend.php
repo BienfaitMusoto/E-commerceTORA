@@ -246,10 +246,10 @@ case 'passerCommande':
             echo json_encode(['error' => 'Accès refusé']);
             exit();
         }
-        $idClient = intval($_SESSION['client_id'] ?? 0);
+        $idClient = intval($_SESSION['user_id']);
         $date = date('Y-m-d H:i:s');
 
-        $req = $pdo->prepare("INSERT INTO Commande (date, client_id) VALUES (?, ?)");
+        $req = $pdo->prepare("INSERT INTO Commande (date, idClient) VALUES (?, ?)");
         if ($req->execute([$date, $idClient])) {
             $idCommande = $pdo->lastInsertId();
             echo json_encode(['success' => 'Commande passée avec succès', 'idCommande' => $idCommande]);
