@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: tora
+    runtime: docker
+    plan: starter
+    healthCheckPath: /index.php
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        value: tora_db
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+    disk:
+      name: tora-uploads
+      mountPath: /var/www/html/uploads
+      sizeGB: 1

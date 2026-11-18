@@ -8,13 +8,14 @@ if (session_status() == PHP_SESSION_NONE) {
 
 
 // Paramètres de connexion à la base de données
-$host = 'localhost';
-$dbname = 'tora_db';
-$user = 'root';
-$pass = '';
+$host = getenv('DB_HOST') ?: 'localhost';
+$dbname = getenv('DB_NAME') ?: 'tora_db';
+$user = getenv('DB_USER') ?: 'root';
+$pass = getenv('DB_PASSWORD') ?: '';
+$port = getenv('DB_PORT') ?: '3306';
 
 try {
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $user, $pass, [
+    $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", $user, $pass, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
@@ -245,10 +246,10 @@ case 'passerCommande':
             echo json_encode(['error' => 'Accès refusé']);
             exit();
         }
-        $idClient = intval($_SESSION['user_id']);
+        $idClient = intval($_SESSION['client_id'] ?? 0);
         $date = date('Y-m-d H:i:s');
 
-        $req = $pdo->prepare("INSERT INTO Commande (date, idClient) VALUES (?, ?)");
+        $req = $pdo->prepare("INSERT INTO Commande (date, client_id) VALUES (?, ?)");
         if ($req->execute([$date, $idClient])) {
             $idCommande = $pdo->lastInsertId();
             echo json_encode(['success' => 'Commande passée avec succès', 'idCommande' => $idCommande]);
